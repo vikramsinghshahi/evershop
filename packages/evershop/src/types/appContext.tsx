@@ -17,6 +17,8 @@ interface Config {
   };
   /** Manifest-descriptor projection for <Metafield> — the active theme's
    *  declared fields keyed 'owner.namespace.key' (lib/metafield/projection). */
+  /** Public Cloudflare Turnstile site key. The secret is never placed here. */
+  turnstileSiteKey?: string;
   themeMetafieldDescriptors?: Record<
     string,
     {

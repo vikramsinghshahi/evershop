@@ -4,6 +4,10 @@ import { InputField } from '@components/common/form/InputField.js';
 import { PasswordField } from '@components/common/form/PasswordField.js';
 import { Button } from '@components/common/ui/Button.js';
 import { useCustomerDispatch } from '@components/frontStore/customer/CustomerContext.js';
+import {
+  TurnstileField,
+  useTurnstileVerified
+} from '@components/frontStore/customer/TurnstileField.js';
 import { _ } from '@evershop/evershop/lib/locale/translate/_';
 import { cn } from '@evershop/evershop/lib/util/cn';
 import { LockKeyhole, Mail } from 'lucide-react';
@@ -13,11 +17,13 @@ const SubmitButton: React.FC<{ formId: string }> = ({ formId }) => {
   const {
     formState: { isSubmitting }
   } = useFormContext();
+  const verified = useTurnstileVerified();
   return (
     <div className="form-submit-button flex border-t border-border mt-4 pt-4 justify-between">
       <Button
         className={'w-full'}
         size={'lg'}
+        disabled={!verified}
         onClick={() => {
           (document.getElementById(formId) as HTMLFormElement).dispatchEvent(
             new Event('submit', { cancelable: true, bubbles: true })
@@ -113,6 +119,12 @@ export const CustomerLoginForm: React.FC<{
                   )
                 },
                 sortOrder: 20
+              },
+              {
+                component: {
+                  default: <TurnstileField />
+                },
+                sortOrder: 25
               },
               {
                 component: {

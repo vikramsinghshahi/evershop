@@ -59,6 +59,14 @@ services:
         sync: false
       - key: ADMIN_PASSWORD
         sync: false
+      # Public site key for the existing Turnstile widget. The secret is
+      # entered in the Render dashboard and is not stored in this file.
+      - key: TURNSTILE_SITE_KEY
+        value: 0x4AAAAAAGlarcD9V-GN_IyC
+      - key: TURNSTILE_SECRET_KEY
+        sync: false
+      - key: TURNSTILE_HOSTNAME
+        value: bharattextileindia.com
     # disk:
     #   name: media
     #   mountPath: /app/media

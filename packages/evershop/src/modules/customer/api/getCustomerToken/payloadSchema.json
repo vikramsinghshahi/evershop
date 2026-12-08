@@ -12,13 +12,24 @@
       "errorMessage": {
         "type": "Password must be a string"
       }
+    },
+    "turnstileToken": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048,
+      "errorMessage": {
+        "type": "Verification failed. Try again.",
+        "minLength": "Verification failed. Try again.",
+        "maxLength": "Verification failed. Try again."
+      }
     }
   },
-  "required": ["email", "password"],
+  "required": ["email", "password", "turnstileToken"],
   "errorMessage": {
     "required": {
       "email": "Email is required",
-      "password": "Password is required"
+      "password": "Password is required",
+      "turnstileToken": "Verification failed. Try again."
     }
   }
 }

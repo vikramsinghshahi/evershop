@@ -15,6 +15,8 @@ describe('classifyRequest', () => {
     ['GET', '/api/customers', 'api'], // listing customers is not the auth tier
     // Auth (strict, POST only)
     ['POST', '/customer/login', 'auth'],
+    ['POST', '/api/customer/tokens', 'auth'],
+    ['POST', '/fr/api/customer/tokens', 'auth'],
     ['POST', '/fr/customer/login', 'auth'], // locale-prefixed storefront login
     ['POST', '/en-US/customer/login', 'auth'],
     ['POST', '/admin/user/login', 'auth'],

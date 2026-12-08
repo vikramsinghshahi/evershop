@@ -47,6 +47,7 @@ function isExempt(path: string): boolean {
 /** Sensitive credential endpoints (POST) that get the strict `auth` tier. */
 const AUTH_POST_PATHS = new Set<string>([
   '/customer/login', // storefront login (customerLoginJson)
+  '/api/customer/tokens', // password token login (getCustomerToken)
   '/admin/user/login', // admin login (adminLoginJson)
   '/api/customers', // customer registration (createCustomer)
   '/api/customers/reset-password', // resetPassword

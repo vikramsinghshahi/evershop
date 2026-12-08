@@ -41,6 +41,14 @@ export {
 } from './customer/address/AddressValidationError.js';
 export { foldAddressExtras } from './customer/address/foldAddressExtras.js';
 
+// Turnstile human check. The secret reader stays inside the turnstile folder.
+export {
+  TurnstileVerificationError,
+  verifyTurnstileToken
+} from './customer/turnstile/verifyTurnstile.js';
+export { guardTurnstile } from './customer/turnstile/guardTurnstile.js';
+export { readTurnstileSiteKey } from './customer/turnstile/turnstileConfig.js';
+
 // utilities
 export * from './getCustomersBaseQuery.js';
 export * from './sendResetPasswordEmail.js';

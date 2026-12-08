@@ -8,6 +8,7 @@ import loginCustomerWithEmail from './services/customer/loginCustomerWithEmail.j
 import logoutCustomer from './services/customer/logoutCustomer.js';
 import { registerDefaultCustomerCollectionFilters } from './services/registerDefaultCustomerCollectionFilters.js';
 import { registerDefaultCustomerGroupCollectionFilters } from './services/registerDefaultCustomerGroupCollectionFilters.js';
+import { readTurnstileSiteKey } from './services/customer/turnstile/turnstileConfig.js';
 
 export default () => {
   // Address normalization seam (spec § 3.8): trim, E.164 telephone, recipient
@@ -15,6 +16,9 @@ export default () => {
   // before `validateAddress`, which never mutates. `function` form is kept by
   // the import: the registry invokes callback.call(context, value) and the
   // seam reads `previous` / `type` from `this`.
+  addProcessor('appConfig', function addTurnstileSiteKey(appConfig) {
+    return { ...appConfig, turnstileSiteKey: readTurnstileSiteKey() };
+  });
   addProcessor('customerAddressDataBeforeCreate', normalizeAddressInput, 0);
   addProcessor('customerAddressDataBeforeUpdate', normalizeAddressInput, 0);
   addProcessor('cartAddressDataBeforeSave', normalizeAddressInput, 0);

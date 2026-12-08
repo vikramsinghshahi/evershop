@@ -357,13 +357,18 @@ export function CustomerProvider({
       dispatch({ type: 'SET_LOADING', payload: true });
 
       try {
-        const response = await retry(() =>
+        // A Turnstile token is single-use. Retrying the same body burns it
+        // and turns a network blip into a false verification failure.
+        const send = () =>
           fetch(loginAPI, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data)
-          })
-        );
+          });
+        const response = await (typeof data.turnstileToken === 'string' &&
+        data.turnstileToken
+          ? send()
+          : retry(send));
 
         const json = await response.json();
 
@@ -402,11 +407,16 @@ export function CustomerProvider({
       dispatch({ type: 'SET_LOADING', payload: true });
 
       try {
+        // The human-check token is only for the follow-up sign-in. The
+        // account API has no session and must not store the token.
+        const turnstileToken = data.turnstileToken;
+        const account = { ...data };
+        delete account.turnstileToken;
         const response = await retry(() =>
           fetch(registerAPI, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data)
+            body: JSON.stringify(account)
           })
         );
 
@@ -419,11 +429,23 @@ export function CustomerProvider({
         // Trigger page data refresh which will update customer via useEffect
         await appDispatch.fetchPageData(getCurrentAjaxUrl());
         if (loginIfSuccess) {
-          // Auto login after successful registration
-          await login(
-            { email: data.email, password: data.password },
-            redirectUrl
-          );
+          try {
+            await login(
+              {
+                email: data.email,
+                password: data.password,
+                turnstileToken
+              },
+              redirectUrl
+            );
+          } catch (error) {
+            const reason = error instanceof Error ? error.message : '';
+            throw new Error(
+              reason
+                ? `${_('Account created.')} ${reason}`
+                : _('Account created. Sign in to continue.')
+            );
+          }
         }
         return true;
       } catch (error) {
