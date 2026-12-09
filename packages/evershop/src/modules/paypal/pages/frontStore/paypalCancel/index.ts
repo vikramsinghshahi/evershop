@@ -5,6 +5,10 @@ import { buildUrl } from '../../../../../lib/router/buildUrl.js';
 import { EvershopRequest } from '../../../../../types/request.js';
 import { EvershopResponse } from '../../../../../types/response.js';
 import cancelOrder from '../../../../oms/services/cancelOrder.js';
+import {
+  callerOwnsPaypalOrder,
+  paypalCallerFromRequest
+} from '../../../services/paypalOrderOwner.js';
 
 // The third parameter matters even though it is never called: a 2-arg page
 // middleware is treated as passive and auto-next()s after the redirect,
@@ -30,7 +34,7 @@ export default async (
       .and('payment_method', '=', 'paypal')
       .and('payment_status', '=', 'pending')
       .load(pool);
-    if (order) {
+    if (order && callerOwnsPaypalOrder(order, paypalCallerFromRequest(request))) {
       // Cancel the abandoned order first so its stock returns before the
       // re-activated cart can decrement it again on the retry checkout.
       try {

@@ -5,10 +5,13 @@ import { pool } from '../../../lib/postgres/connection.js';
 import addOrderActivityLog from '../../oms/services/addOrderActivityLog.js';
 import { recordRefund } from '../../oms/services/recordRefund.js';
 import { updatePaymentStatus } from '../../oms/services/updatePaymentStatus.js';
+import { orderLookupSteps } from './paypalEventResolve.js';
 import {
   finalizePaypalOrderOrFail,
   recordPaypalPayment
 } from './finalizePaypalOrder.js';
+import { matchPaypalPayment } from './paypalPaymentMatch.js';
+import { holdUnmatchedPaypalPayment } from './paypalUnmatchedPayment.js';
 
 export interface PaypalWebhookEvent {
   event_type?: string;
@@ -54,39 +57,59 @@ export function extractEventOrderKeys(
 
 async function resolveOrderForEvent(event: PaypalWebhookEvent) {
   const keys = extractEventOrderKeys(event);
-  if (keys.paypalOrderId) {
-    const order = await select()
-      .from('order')
-      .where('integration_order_id', '=', keys.paypalOrderId)
-      .and('payment_method', '=', 'paypal')
-      .load(pool);
-    if (order) {
-      return order;
-    }
-  }
-  if (keys.invoiceNumber) {
-    const order = await select()
-      .from('order')
-      .where('order_number', '=', keys.invoiceNumber)
-      .and('payment_method', '=', 'paypal')
-      .load(pool);
-    if (order) {
-      return order;
-    }
-  }
-  if (keys.captureId) {
-    const transaction = await select()
-      .from('payment_transaction')
-      .where('transaction_id', '=', keys.captureId)
-      .load(pool);
-    if (transaction) {
-      return select()
+  for (const step of orderLookupSteps(keys, event.event_type)) {
+    if (step === 'integration_order_id' && keys.paypalOrderId) {
+      const order = await select()
         .from('order')
-        .where('order_id', '=', transaction.payment_transaction_order_id)
+        .where('integration_order_id', '=', keys.paypalOrderId)
+        .and('payment_method', '=', 'paypal')
         .load(pool);
+      if (order) {
+        return order;
+      }
+    }
+    if (step === 'capture' && keys.captureId) {
+      const transaction = await select()
+        .from('payment_transaction')
+        .where('transaction_id', '=', keys.captureId)
+        .load(pool);
+      if (transaction) {
+        const order = await select()
+          .from('order')
+          .where('order_id', '=', transaction.payment_transaction_order_id)
+          .and('payment_method', '=', 'paypal')
+          .load(pool);
+        if (order) {
+          return order;
+        }
+      }
+    }
+    if (step === 'invoice' && keys.invoiceNumber) {
+      const order = await select()
+        .from('order')
+        .where('order_number', '=', keys.invoiceNumber)
+        .and('payment_method', '=', 'paypal')
+        .load(pool);
+      if (order) {
+        return order;
+      }
     }
   }
   return null;
+}
+
+async function recordVerifiedCapture(
+  order: any,
+  resource: any,
+  event: PaypalWebhookEvent,
+  paymentStatus: 'paypal_captured' | 'paypal_pending'
+): Promise<void> {
+  const match = matchPaypalPayment(order, resource);
+  if (!match.ok) {
+    await holdUnmatchedPaypalPayment(order, match.reason);
+    return;
+  }
+  await recordPaypalPayment(order, resource, event, 'capture', paymentStatus);
 }
 
 const SETTLED = ['paypal_captured', 'paypal_refunded', 'paypal_partial_refunded'];
@@ -125,13 +148,7 @@ export async function handlePaypalWebhookEvent(
       ) {
         break;
       }
-      await recordPaypalPayment(
-        order,
-        resource,
-        event,
-        'capture',
-        'paypal_captured'
-      );
+      await recordVerifiedCapture(order, resource, event, 'paypal_captured');
       break;
     }
     case 'PAYMENT.CAPTURE.PENDING': {
@@ -139,13 +156,7 @@ export async function handlePaypalWebhookEvent(
       if (SETTLED.includes(order.payment_status) || order.payment_status === 'canceled') {
         break;
       }
-      await recordPaypalPayment(
-        order,
-        resource,
-        event,
-        'capture',
-        'paypal_pending'
-      );
+      await recordVerifiedCapture(order, resource, event, 'paypal_pending');
       break;
     }
     case 'PAYMENT.CAPTURE.DENIED': {

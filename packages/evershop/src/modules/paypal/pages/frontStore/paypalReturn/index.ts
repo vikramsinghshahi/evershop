@@ -5,6 +5,8 @@ import { buildUrl } from '../../../../../lib/router/buildUrl.js';
 import { EvershopRequest } from '../../../../../types/request.js';
 import { EvershopResponse } from '../../../../../types/response.js';
 import { finalizePaypalOrder } from '../../../services/finalizePaypalOrder.js';
+import { PaypalPaymentMismatchError } from '../../../services/paypalPaymentMatch.js';
+import { holdUnmatchedPaypalPayment } from '../../../services/paypalUnmatchedPayment.js';
 import { createAxiosInstance } from '../../../services/requester.js';
 
 const SETTLED_STATUSES = ['paypal_captured', 'paypal_authorized', 'paypal_pending'];
@@ -52,6 +54,11 @@ export default async (
     // Redirect to order success page
     response.redirect(302, `${buildUrl('checkoutSuccess')}/${order_id}`);
   } catch (e) {
+    if (e instanceof PaypalPaymentMismatchError) {
+      await holdUnmatchedPaypalPayment(order, e.message);
+      response.redirect(302, buildUrl('homepage'));
+      return;
+    }
     // Never swallow silently: an unlogged failure in the money path once cost
     // a full production diagnosis.
     error(e);

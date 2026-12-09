@@ -19,6 +19,10 @@ import {
   findApprovalUrl
 } from '../../services/paypalPayload.js';
 import { buildPaypalShipping } from '../../services/paypalShippingAddress.js';
+import {
+  callerOwnsPaypalOrder,
+  paypalCallerFromRequest
+} from '../../services/paypalOrderOwner.js';
 import { createAxiosInstance } from '../../services/requester.js';
 
 export default async (
@@ -35,16 +39,17 @@ export default async (
       .and('payment_status', '=', 'pending')
       .load(pool);
 
-    if (!order) {
+    if (!order || !callerOwnsPaypalOrder(order, paypalCallerFromRequest(request))) {
       return response.status(INVALID_PAYLOAD).json({
         error: {
           status: INVALID_PAYLOAD,
           message: 'Invalid order'
         }
       });
-    } else {
-      // Build the order for createOrder API PayPal
-      const items = await select()
+    }
+
+    // Build the order for createOrder API PayPal
+    const items = await select()
         .from('order_item')
         .where('order_item_order_id', '=', order.order_id)
         .execute(pool);
@@ -164,7 +169,6 @@ export default async (
           }
         });
       }
-    }
   } catch (err) {
     error(err);
     return next(err);

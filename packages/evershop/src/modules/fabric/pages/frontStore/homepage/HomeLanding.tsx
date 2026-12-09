@@ -30,21 +30,25 @@ const COLLECTIONS = [
   {
     name: 'Cotton',
     note: 'Soft · Breathable · Versatile',
+    image: '/home/cotton.webp',
     tone: 'bg-[#f4f1eb]'
   },
   {
     name: 'Polyester',
     note: 'Durable · Lightweight · Vibrant',
+    image: '/home/polyester.webp',
     tone: 'bg-[#eef2f5]'
   },
   {
     name: 'Linen',
     note: 'Natural · Elegant · Comfortable',
+    image: '/home/linen.webp',
     tone: 'bg-[#eadec8]'
   },
   {
     name: 'Viscose',
     note: 'Flowy · Soft · Luxurious',
+    image: '/home/viscose.webp',
     tone: 'bg-[#f3e7dc]'
   },
   {

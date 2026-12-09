@@ -12,6 +12,7 @@ import React from 'react';
  *   cart/CartTitle    → shoppingCartHeader  10  (title + item count)
  *   cart/CartItems    → shoppingCartItems   10  (item list)
  *   cart/CartSummary  → shoppingCartSummary 10  (order summary card, checkout button)
+ *   paypal/PendingPaypalNotice → shoppingCartEmptyNotice 10
  */
 export default function ShoppingCart() {
   const { data: cart } = useCartState();
@@ -30,7 +31,10 @@ export default function ShoppingCart() {
           </div>
         </>
       ) : (
-        <ShoppingCartEmpty />
+        <>
+          <Area id="shoppingCartEmptyNotice" noOuter />
+          <ShoppingCartEmpty />
+        </>
       )}
     </div>
   );

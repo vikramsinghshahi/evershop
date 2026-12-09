@@ -11,6 +11,11 @@ import { debug } from '../../../lib/log/logger.js';
 import { getConnection, pool } from '../../../lib/postgres/connection.js';
 import addOrderActivityLog from '../../oms/services/addOrderActivityLog.js';
 import { updatePaymentStatus } from '../../oms/services/updatePaymentStatus.js';
+import {
+  matchPaypalPayment,
+  PaypalPaymentMismatchError
+} from './paypalPaymentMatch.js';
+import { holdUnmatchedPaypalPayment } from './paypalUnmatchedPayment.js';
 
 /**
  * The buyer went through the PayPal flow but the payment was declined or
@@ -56,11 +61,18 @@ interface FinalizeResult {
  */
 export async function recordPaypalPayment(
   order: any,
-  payment: { id: string; amount?: { value?: string } },
+  payment: { id: string; amount?: { value?: string; currency_code?: string } },
   source: any,
   action: 'capture' | 'authorize',
   paymentStatus: string
 ): Promise<FinalizeResult> {
+  if (typeof payment?.id !== 'string' || payment.id.trim() === '') {
+    throw new Error('PayPal payment has no transaction id');
+  }
+  const match = matchPaypalPayment(order, payment);
+  if (!match.ok) {
+    throw new PaypalPaymentMismatchError(match.reason);
+  }
   const connection = await getConnection();
   await startTransaction(connection);
   let firstFinalization = false;
@@ -80,7 +92,7 @@ export async function recordPaypalPayment(
       .given({
         payment_transaction_order_id: order.order_id,
         transaction_id: payment.id,
-        amount: parseFloat(payment.amount?.value ?? order.grand_total),
+        amount: parseFloat(match.value),
         payment_action: action,
         transaction_type: 'online',
         additional_information: JSON.stringify(source)
@@ -246,6 +258,14 @@ export async function finalizePaypalOrderOrFail(
       );
       return {
         paymentStatus: 'paypal_failed',
+        transactionId: '',
+        firstFinalization: false
+      };
+    }
+    if (e instanceof PaypalPaymentMismatchError) {
+      await holdUnmatchedPaypalPayment(order, e.message);
+      return {
+        paymentStatus: 'paypal_pending',
         transactionId: '',
         firstFinalization: false
       };
