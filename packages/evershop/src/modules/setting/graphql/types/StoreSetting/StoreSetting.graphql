@@ -18,6 +18,10 @@ extend type Setting {
   designerMinPayout: String
   storeTimeZone: String
   storePhoneNumber: String
+  """
+  WhatsApp Business number, digits with country code. Empty hides the storefront button.
+  """
+  storeWhatsapp: String
   storeEmail: String
   storeCountry: String
   storeAddress: String

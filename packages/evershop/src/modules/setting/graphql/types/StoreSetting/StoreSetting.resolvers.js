@@ -6,6 +6,7 @@ import {
   getStoreLanguage,
   getStoreTimezone
 } from '../../../services/setting.js';
+import { parseStoreWhatsapp } from '../../../services/storeWhatsapp.js';
 import {
   DEFAULT_EXCHANGE_RATES,
   DEFAULT_EXPORT_MARGIN
@@ -68,6 +69,10 @@ export default {
       } else {
         return null;
       }
+    },
+    storeWhatsapp: (setting) => {
+      const storeWhatsapp = setting.find((s) => s.name === 'storeWhatsapp');
+      return parseStoreWhatsapp(storeWhatsapp ? storeWhatsapp.value : null);
     },
     storeEmail: (setting) => {
       const storeEmail = setting.find((s) => s.name === 'storeEmail');

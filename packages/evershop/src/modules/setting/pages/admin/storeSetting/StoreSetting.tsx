@@ -32,6 +32,7 @@ import {
   googleAdsIdSaveError,
   googleAdsLabelSaveError
 } from '../../../services/googleAdsTag.js';
+import { storeWhatsappSaveError } from '../../../services/storeWhatsapp.js';
 
 function ShopCustomFields({
   setting
@@ -326,6 +327,25 @@ const StorePhoneNumber: React.FC<{ storePhoneNumber: string }> = ({
   );
 };
 
+const StoreWhatsapp: React.FC<{ storeWhatsapp?: string | null }> = ({
+  storeWhatsapp
+}) => {
+  return (
+    <InputField
+      name="storeWhatsapp"
+      label={_('WhatsApp Business number')}
+      placeholder="919876543210"
+      defaultValue={storeWhatsapp ?? ''}
+      helperText={_(
+        'Country code plus the number, for example 919876543210. The storefront icon opens this chat in a new window. Leave empty to hide the icon.'
+      )}
+      validation={{
+        validate: (value) => storeWhatsappSaveError(value) ?? true
+      }}
+    />
+  );
+};
+
 const StoreEmail: React.FC<{ storeEmail: string }> = ({ storeEmail }) => {
   return (
     <div>
@@ -356,6 +376,7 @@ interface StoreSettingProps {
     adminLanguage: string;
     storeTimeZone: string;
     storePhoneNumber: string;
+    storeWhatsapp?: string | null;
     storeEmail: string;
     storeCountry: string;
     storeAddress: string;
@@ -401,6 +422,7 @@ export default function StoreSetting({
     adminLanguage,
     storeTimeZone,
     storePhoneNumber,
+    storeWhatsapp,
     storeEmail,
     storeCountry,
     storeAddress,
@@ -529,6 +551,15 @@ export default function StoreSetting({
                         storeEmail
                       },
                       sortOrder: 20
+                    },
+                    {
+                      component: {
+                        default: StoreWhatsapp
+                      },
+                      props: {
+                        storeWhatsapp
+                      },
+                      sortOrder: 30
                     }
                   ]}
                   className="grid grid-cols-2 gap-5 mt-5"
@@ -921,6 +952,7 @@ export const query = `
       adminLanguage
       storeTimeZone
       storePhoneNumber
+      storeWhatsapp
       storeEmail
       storeCountry
       storeAddress

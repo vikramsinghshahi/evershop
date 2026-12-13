@@ -18,6 +18,10 @@ import {
   parseGoogleAdsConversionLabel,
   parseGoogleAdsId
 } from '../../services/googleAdsTag.js';
+import {
+  parseStoreWhatsapp,
+  storeWhatsappSaveError
+} from '../../services/storeWhatsapp.js';
 import { sanitizeNazarBattuSvg } from '../../services/nazarBattuSvg.js';
 import { refreshSetting } from '../../services/setting.js';
 
@@ -105,6 +109,20 @@ export default async (request, response, next) => {
     }
     body.googleAdsConversionLabel =
       parseGoogleAdsConversionLabel(body.googleAdsConversionLabel) ?? '';
+  }
+  if (Object.prototype.hasOwnProperty.call(body, 'storeWhatsapp')) {
+    const message = storeWhatsappSaveError(body.storeWhatsapp);
+    if (message) {
+      response.status(INVALID_PAYLOAD);
+      response.json({
+        error: {
+          status: INVALID_PAYLOAD,
+          message
+        }
+      });
+      return;
+    }
+    body.storeWhatsapp = parseStoreWhatsapp(body.storeWhatsapp) ?? '';
   }
   const { warnings } = validateLanguageSettings(body);
   const connection = await getConnection();
