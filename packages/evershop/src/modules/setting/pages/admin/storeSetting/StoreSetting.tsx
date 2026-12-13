@@ -28,6 +28,10 @@ import { LANGUAGES } from '@evershop/evershop/lib/locale/languages';
 import { _ } from '@evershop/evershop/lib/locale/translate/_';
 import React, { useEffect } from 'react';
 import { useQuery } from 'urql';
+import {
+  googleAdsIdSaveError,
+  googleAdsLabelSaveError
+} from '../../../services/googleAdsTag.js';
 
 function ShopCustomFields({
   setting
@@ -377,6 +381,8 @@ interface StoreSettingProps {
     favicon?: string;
     socialSharingImage?: string;
     gaMeasurementId?: string;
+    googleAdsId?: string;
+    googleAdsConversionLabel?: string;
     allowGuestCheckout?: boolean;
     nazarBattuVisible?: boolean;
     nazarBattuSvg?: string | null;
@@ -420,6 +426,8 @@ export default function StoreSetting({
     favicon,
     socialSharingImage,
     gaMeasurementId,
+    googleAdsId,
+    googleAdsConversionLabel,
     allowGuestCheckout,
     nazarBattuVisible,
     nazarBattuSvg
@@ -805,7 +813,7 @@ export default function StoreSetting({
               </CardContent>
               <CardContent className="pt-3 border-t border-border">
                 <CardTitle>{_('Analytics')}</CardTitle>
-                <div className="mt-5">
+                <div className="mt-5 space-y-3">
                   <InputField
                     name="gaMeasurementId"
                     label={_('Google Analytics 4 Measurement ID')}
@@ -821,6 +829,30 @@ export default function StoreSetting({
                           'Enter a valid GA4 Measurement ID, e.g. G-XXXXXXXXXX'
                         )
                       }
+                    }}
+                  />
+                  <InputField
+                    name="googleAdsId"
+                    label={_('Google Ads ID')}
+                    placeholder="AW-12345678901"
+                    defaultValue={googleAdsId}
+                    helperText={_(
+                      'The AW- id from Google Ads. Leave empty to disable the Ads tag on the storefront.'
+                    )}
+                    validation={{
+                      validate: (value) => googleAdsIdSaveError(value) ?? true
+                    }}
+                  />
+                  <InputField
+                    name="googleAdsConversionLabel"
+                    label={_('Google Ads conversion label')}
+                    placeholder="1V3KCKysjckdENXI6p5F"
+                    defaultValue={googleAdsConversionLabel}
+                    helperText={_(
+                      'The part after the slash in the Ads conversion snippet. Sent once on the order confirmation page with that order’s total and currency. Leave empty to disable.'
+                    )}
+                    validation={{
+                      validate: (value) => googleAdsLabelSaveError(value) ?? true
                     }}
                   />
                 </div>
@@ -914,6 +946,8 @@ export const query = `
       favicon
       socialSharingImage
       gaMeasurementId
+      googleAdsId
+      googleAdsConversionLabel
       nazarBattuVisible
       nazarBattuSvg
       allowGuestCheckout

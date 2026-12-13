@@ -12,6 +12,12 @@ import {
   INVALID_PAYLOAD,
   OK
 } from '../../../../lib/util/httpStatus.js';
+import {
+  googleAdsIdSaveError,
+  googleAdsLabelSaveError,
+  parseGoogleAdsConversionLabel,
+  parseGoogleAdsId
+} from '../../services/googleAdsTag.js';
 import { sanitizeNazarBattuSvg } from '../../services/nazarBattuSvg.js';
 import { refreshSetting } from '../../services/setting.js';
 
@@ -70,6 +76,35 @@ export default async (request, response, next) => {
       }
       body.nazarBattuSvg = clean;
     }
+  }
+  if (Object.prototype.hasOwnProperty.call(body, 'googleAdsId')) {
+    const message = googleAdsIdSaveError(body.googleAdsId);
+    if (message) {
+      response.status(INVALID_PAYLOAD);
+      response.json({
+        error: {
+          status: INVALID_PAYLOAD,
+          message
+        }
+      });
+      return;
+    }
+    body.googleAdsId = parseGoogleAdsId(body.googleAdsId) ?? '';
+  }
+  if (Object.prototype.hasOwnProperty.call(body, 'googleAdsConversionLabel')) {
+    const message = googleAdsLabelSaveError(body.googleAdsConversionLabel);
+    if (message) {
+      response.status(INVALID_PAYLOAD);
+      response.json({
+        error: {
+          status: INVALID_PAYLOAD,
+          message
+        }
+      });
+      return;
+    }
+    body.googleAdsConversionLabel =
+      parseGoogleAdsConversionLabel(body.googleAdsConversionLabel) ?? '';
   }
   const { warnings } = validateLanguageSettings(body);
   const connection = await getConnection();

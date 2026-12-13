@@ -1,4 +1,8 @@
 import { toBoolean } from '../../../../../lib/util/coerce.js';
+import {
+  parseGoogleAdsConversionLabel,
+  parseGoogleAdsId
+} from '../../../services/googleAdsTag.js';
 import { sanitizeNazarBattuSvg } from '../../../services/nazarBattuSvg.js';
 import type { Setting } from '../../../services/setting.js';
 
@@ -23,6 +27,12 @@ export default {
       readValue(setting, 'socialSharingImage'),
     gaMeasurementId: (setting: Setting[]) =>
       readValue(setting, 'gaMeasurementId'),
+    googleAdsId: (setting: Setting[]) =>
+      parseGoogleAdsId(readValue(setting, 'googleAdsId')),
+    googleAdsConversionLabel: (setting: Setting[]) =>
+      parseGoogleAdsConversionLabel(
+        readValue(setting, 'googleAdsConversionLabel')
+      ),
     nazarBattuVisible: (setting: Setting[]) => {
       const row = setting.find((s) => s.name === 'nazarBattuVisible');
       if (

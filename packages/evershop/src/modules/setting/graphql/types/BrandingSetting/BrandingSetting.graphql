@@ -27,6 +27,16 @@ extend type Setting {
   """
   gaMeasurementId: String
   """
+  Google Ads account id (`AW-` plus digits). Empty disables the Ads tag.
+  """
+  googleAdsId: String
+  """
+  Google Ads conversion label, the part after the slash in `send_to`. Empty
+  disables the order-confirmation conversion. The order total and currency
+  are taken from the order, not from this setting.
+  """
+  googleAdsConversionLabel: String
+  """
   When false, the charm under the logo is hidden. Unset shows it.
   """
   nazarBattuVisible: Boolean
