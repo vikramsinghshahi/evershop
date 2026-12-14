@@ -32,6 +32,7 @@ import {
   googleAdsIdSaveError,
   googleAdsLabelSaveError
 } from '../../../services/googleAdsTag.js';
+import { tidioPublicKeySaveError } from '../../../services/tidioChat.js';
 import { storeWhatsappSaveError } from '../../../services/storeWhatsapp.js';
 
 function ShopCustomFields({
@@ -346,6 +347,25 @@ const StoreWhatsapp: React.FC<{ storeWhatsapp?: string | null }> = ({
   );
 };
 
+const StoreTidio: React.FC<{ tidioPublicKey?: string | null }> = ({
+  tidioPublicKey
+}) => {
+  return (
+    <InputField
+      name="tidioPublicKey"
+      label={_('Tidio public key')}
+      placeholder="lxge8erzltppjlnq2pragaip2sfqax30"
+      defaultValue={tidioPublicKey ?? ''}
+      helperText={_(
+        'The key in the Tidio snippet, code.tidio.co/YOUR_KEY.js. Leave empty to hide the chat. The greeting and channels are managed in the Tidio dashboard.'
+      )}
+      validation={{
+        validate: (value) => tidioPublicKeySaveError(value) ?? true
+      }}
+    />
+  );
+};
+
 const StoreEmail: React.FC<{ storeEmail: string }> = ({ storeEmail }) => {
   return (
     <div>
@@ -377,6 +397,7 @@ interface StoreSettingProps {
     storeTimeZone: string;
     storePhoneNumber: string;
     storeWhatsapp?: string | null;
+    tidioPublicKey?: string | null;
     storeEmail: string;
     storeCountry: string;
     storeAddress: string;
@@ -423,6 +444,7 @@ export default function StoreSetting({
     storeTimeZone,
     storePhoneNumber,
     storeWhatsapp,
+    tidioPublicKey,
     storeEmail,
     storeCountry,
     storeAddress,
@@ -560,6 +582,15 @@ export default function StoreSetting({
                         storeWhatsapp
                       },
                       sortOrder: 30
+                    },
+                    {
+                      component: {
+                        default: StoreTidio
+                      },
+                      props: {
+                        tidioPublicKey
+                      },
+                      sortOrder: 40
                     }
                   ]}
                   className="grid grid-cols-2 gap-5 mt-5"
@@ -953,6 +984,7 @@ export const query = `
       storeTimeZone
       storePhoneNumber
       storeWhatsapp
+      tidioPublicKey
       storeEmail
       storeCountry
       storeAddress

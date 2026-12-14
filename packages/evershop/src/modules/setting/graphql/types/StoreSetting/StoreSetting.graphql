@@ -22,6 +22,10 @@ extend type Setting {
   WhatsApp Business number, digits with country code. Empty hides the storefront button.
   """
   storeWhatsapp: String
+  """
+  Tidio public key from the code.tidio.co snippet. Empty hides the chat widget.
+  """
+  tidioPublicKey: String
   storeEmail: String
   storeCountry: String
   storeAddress: String

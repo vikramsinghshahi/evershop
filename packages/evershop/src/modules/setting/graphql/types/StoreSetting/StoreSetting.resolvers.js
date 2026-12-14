@@ -6,6 +6,7 @@ import {
   getStoreLanguage,
   getStoreTimezone
 } from '../../../services/setting.js';
+import { parseTidioPublicKey } from '../../../services/tidioChat.js';
 import { parseStoreWhatsapp } from '../../../services/storeWhatsapp.js';
 import {
   DEFAULT_EXCHANGE_RATES,
@@ -73,6 +74,10 @@ export default {
     storeWhatsapp: (setting) => {
       const storeWhatsapp = setting.find((s) => s.name === 'storeWhatsapp');
       return parseStoreWhatsapp(storeWhatsapp ? storeWhatsapp.value : null);
+    },
+    tidioPublicKey: (setting) => {
+      const tidioPublicKey = setting.find((s) => s.name === 'tidioPublicKey');
+      return parseTidioPublicKey(tidioPublicKey ? tidioPublicKey.value : null);
     },
     storeEmail: (setting) => {
       const storeEmail = setting.find((s) => s.name === 'storeEmail');

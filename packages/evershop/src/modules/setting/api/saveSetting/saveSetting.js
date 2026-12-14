@@ -19,6 +19,10 @@ import {
   parseGoogleAdsId
 } from '../../services/googleAdsTag.js';
 import {
+  parseTidioPublicKey,
+  tidioPublicKeySaveError
+} from '../../services/tidioChat.js';
+import {
   parseStoreWhatsapp,
   storeWhatsappSaveError
 } from '../../services/storeWhatsapp.js';
@@ -123,6 +127,20 @@ export default async (request, response, next) => {
       return;
     }
     body.storeWhatsapp = parseStoreWhatsapp(body.storeWhatsapp) ?? '';
+  }
+  if (Object.prototype.hasOwnProperty.call(body, 'tidioPublicKey')) {
+    const message = tidioPublicKeySaveError(body.tidioPublicKey);
+    if (message) {
+      response.status(INVALID_PAYLOAD);
+      response.json({
+        error: {
+          status: INVALID_PAYLOAD,
+          message
+        }
+      });
+      return;
+    }
+    body.tidioPublicKey = parseTidioPublicKey(body.tidioPublicKey) ?? '';
   }
   const { warnings } = validateLanguageSettings(body);
   const connection = await getConnection();
