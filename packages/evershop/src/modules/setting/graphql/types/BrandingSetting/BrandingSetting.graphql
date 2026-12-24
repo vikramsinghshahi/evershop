@@ -37,6 +37,10 @@ extend type Setting {
   """
   googleAdsConversionLabel: String
   """
+  Google Tag Manager container id (`GTM-` plus letters and digits). Empty hides it.
+  """
+  gtmContainerId: String
+  """
   When false, the charm under the logo is hidden. Unset shows it.
   """
   nazarBattuVisible: Boolean

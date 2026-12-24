@@ -32,6 +32,7 @@ import {
   googleAdsIdSaveError,
   googleAdsLabelSaveError
 } from '../../../services/googleAdsTag.js';
+import { gtmContainerSaveError } from '../../../services/googleTagManager.js';
 import { tidioPublicKeySaveError } from '../../../services/tidioChat.js';
 import { storeWhatsappSaveError } from '../../../services/storeWhatsapp.js';
 
@@ -425,6 +426,7 @@ interface StoreSettingProps {
     gaMeasurementId?: string;
     googleAdsId?: string;
     googleAdsConversionLabel?: string;
+    gtmContainerId?: string | null;
     allowGuestCheckout?: boolean;
     nazarBattuVisible?: boolean;
     nazarBattuSvg?: string | null;
@@ -472,6 +474,7 @@ export default function StoreSetting({
     gaMeasurementId,
     googleAdsId,
     googleAdsConversionLabel,
+    gtmContainerId,
     allowGuestCheckout,
     nazarBattuVisible,
     nazarBattuSvg
@@ -917,6 +920,18 @@ export default function StoreSetting({
                       validate: (value) => googleAdsLabelSaveError(value) ?? true
                     }}
                   />
+                  <InputField
+                    name="gtmContainerId"
+                    label={_('Google Tag Manager ID')}
+                    placeholder="GTM-5L6ZH2HZ"
+                    defaultValue={gtmContainerId ?? ''}
+                    helperText={_(
+                      'The GTM- container id. Loaded on every storefront page. Leave empty to disable. Analytics and Ads stay in their own fields.'
+                    )}
+                    validation={{
+                      validate: (value) => gtmContainerSaveError(value) ?? true
+                    }}
+                  />
                 </div>
               </CardContent>
               <CardContent className="pt-3 border-t border-border">
@@ -1012,6 +1027,7 @@ export const query = `
       gaMeasurementId
       googleAdsId
       googleAdsConversionLabel
+      gtmContainerId
       nazarBattuVisible
       nazarBattuSvg
       allowGuestCheckout

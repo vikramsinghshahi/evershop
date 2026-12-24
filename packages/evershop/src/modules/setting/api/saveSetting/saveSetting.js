@@ -19,6 +19,10 @@ import {
   parseGoogleAdsId
 } from '../../services/googleAdsTag.js';
 import {
+  gtmContainerSaveError,
+  parseGtmContainerId
+} from '../../services/googleTagManager.js';
+import {
   parseTidioPublicKey,
   tidioPublicKeySaveError
 } from '../../services/tidioChat.js';
@@ -141,6 +145,20 @@ export default async (request, response, next) => {
       return;
     }
     body.tidioPublicKey = parseTidioPublicKey(body.tidioPublicKey) ?? '';
+  }
+  if (Object.prototype.hasOwnProperty.call(body, 'gtmContainerId')) {
+    const message = gtmContainerSaveError(body.gtmContainerId);
+    if (message) {
+      response.status(INVALID_PAYLOAD);
+      response.json({
+        error: {
+          status: INVALID_PAYLOAD,
+          message
+        }
+      });
+      return;
+    }
+    body.gtmContainerId = parseGtmContainerId(body.gtmContainerId) ?? '';
   }
   const { warnings } = validateLanguageSettings(body);
   const connection = await getConnection();

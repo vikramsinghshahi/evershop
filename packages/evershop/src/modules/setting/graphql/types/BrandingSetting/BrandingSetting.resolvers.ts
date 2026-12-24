@@ -3,6 +3,7 @@ import {
   parseGoogleAdsConversionLabel,
   parseGoogleAdsId
 } from '../../../services/googleAdsTag.js';
+import { parseGtmContainerId } from '../../../services/googleTagManager.js';
 import { sanitizeNazarBattuSvg } from '../../../services/nazarBattuSvg.js';
 import type { Setting } from '../../../services/setting.js';
 
@@ -33,6 +34,8 @@ export default {
       parseGoogleAdsConversionLabel(
         readValue(setting, 'googleAdsConversionLabel')
       ),
+    gtmContainerId: (setting: Setting[]) =>
+      parseGtmContainerId(readValue(setting, 'gtmContainerId') ?? ''),
     nazarBattuVisible: (setting: Setting[]) => {
       const row = setting.find((s) => s.name === 'nazarBattuVisible');
       if (
