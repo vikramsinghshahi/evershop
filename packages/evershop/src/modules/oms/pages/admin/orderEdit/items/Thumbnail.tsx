@@ -1,5 +1,6 @@
 import { TableCell } from '@components/common/ui/Table.js';
 import React from 'react';
+import { previewImageUrl } from '../../../../../../lib/util/previewImage.js';
 
 interface ThumbnailProps {
   imageUrl?: string;
@@ -12,7 +13,11 @@ export function Thumbnail({ imageUrl, qty }: ThumbnailProps) {
       <div className="relative w-12 h-12 flex justify-center border border-divider rounded-[3px] p-0.5 box-border">
         <div className="self-center text-border">
           {imageUrl && (
-            <img src={imageUrl} alt="" className="max-w-full h-auto" />
+            <img
+              src={previewImageUrl(imageUrl, 80)}
+              alt=""
+              className="max-w-full h-auto"
+            />
           )}
           {!imageUrl && (
             <svg

@@ -8,6 +8,7 @@ import {
 import { _ } from '@evershop/evershop/lib/locale/translate/_';
 import { CheckCircle2, Package } from 'lucide-react';
 import React from 'react';
+import { previewImageUrl } from '../../../../../lib/util/previewImage.js';
 import { NewShipmentDialog, type UnshippedItem } from './Shipments/NewShipmentDialog.js';
 import { OrderItemSale } from '../../../../fabric/components/OrderItemSale.js';
 import { PrintDesignDownload } from '../../../../fabric/components/PrintDesignDownload.js';
@@ -86,7 +87,7 @@ function ItemRow({
     >
       {item.thumbnail ? (
         <img
-          src={item.thumbnail}
+          src={previewImageUrl(item.thumbnail, 80)}
           alt={item.productName}
           className="size-13 rounded-md object-cover border border-divider shrink-0"
         />

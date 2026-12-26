@@ -3,6 +3,7 @@ import { Spinner } from '@components/common/ui/Spinner.js';
 import { useCustomer } from '@components/frontStore/customer/CustomerContext.js';
 import { Download, ImagePlus, Trash2 } from 'lucide-react';
 import React from 'react';
+import { previewImageUrl } from '../../../../../lib/util/previewImage.js';
 import { ApplyFabricDesignFrame } from '../../../components/ApplyFabricDesignFrame.js';
 import { ApplyFabricProductCard } from '../../../components/ApplyFabricProductCard.js';
 import { ApplyFabricSignIn } from '../../../components/ApplyFabricSignIn.js';
@@ -24,10 +25,7 @@ const APPLY_API = '/api/fabric/apply';
 const ACCEPT = 'image/png,image/jpeg,image/webp';
 
 function thumb(src: string, width: number): string {
-  if (src.startsWith('/')) {
-    return `/images?src=${encodeURIComponent(src)}&w=${width}&q=70`;
-  }
-  return src;
+  return previewImageUrl(src, width, 70);
 }
 
 interface LibraryDesign {

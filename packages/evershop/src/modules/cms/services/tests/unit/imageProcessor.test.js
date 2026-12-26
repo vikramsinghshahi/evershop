@@ -122,6 +122,24 @@ describe('imageProcessor', () => {
     } catch (error) {
       // Ignore errors if directory doesn't exist
     }
+
+    // Processed files and cached originals live under root/images.
+    // Leave the committed fixtures (.gitkeep, junk.txt) in place.
+    try {
+      const processedDir = path.join(ROOTPATH, 'images');
+      const entries = await fs.readdir(processedDir, { withFileTypes: true });
+      for (const entry of entries) {
+        if (entry.name === '.gitkeep' || entry.name === 'junk.txt') {
+          continue;
+        }
+        await fs.rm(path.join(processedDir, entry.name), {
+          recursive: true,
+          force: true
+        });
+      }
+    } catch (error) {
+      // Ignore errors if directory doesn't exist
+    }
   });
 
   // Basic functionality tests
@@ -723,6 +741,63 @@ describe('Cache key generation', () => {
     // Clean up the mock
     secureFetch.mockReset();
   });
+
+  test('Should download an external original once and reuse it for another width', async () => {
+    secureFetch.mockResolvedValue({
+      ok: true,
+      arrayBuffer: () => sharp(testImagePath).toBuffer()
+    });
+
+    const url = 'https://example.com/reuse.jpg';
+    await imageProcessor(url, 200, 80);
+    await imageProcessor(url, 400, 80);
+
+    expect(secureFetch).toHaveBeenCalledTimes(1);
+    secureFetch.mockReset();
+  });
+
+  test('Should fetch two widths of the same original together without a second download', async () => {
+    let resolveFetch;
+    const fetchGate = new Promise((resolve) => {
+      resolveFetch = resolve;
+    });
+    secureFetch.mockImplementation(async () => {
+      await fetchGate;
+      return {
+        ok: true,
+        arrayBuffer: () => sharp(testImagePath).toBuffer()
+      };
+    });
+
+    const url = 'https://example.com/concurrent.jpg';
+    const first = imageProcessor(url, 200, 80);
+    const second = imageProcessor(url, 320, 80);
+    resolveFetch();
+    await Promise.all([first, second]);
+
+    expect(secureFetch).toHaveBeenCalledTimes(1);
+    secureFetch.mockReset();
+  });
+
+  test('Should ignore a corrupt cached original and fetch again', async () => {
+    const url = 'https://example.com/corrupt-cache.jpg';
+    const sourceDir = path.join(ROOTPATH, 'images', 'sources');
+    await fs.mkdir(sourceDir, { recursive: true });
+    await fs.writeFile(
+      path.join(sourceDir, Buffer.from(url).toString('base64url')),
+      'not-an-image'
+    );
+
+    secureFetch.mockResolvedValue({
+      ok: true,
+      arrayBuffer: () => sharp(testImagePath).toBuffer()
+    });
+
+    const result = await imageProcessor(url, 200, 80);
+    expect(result).toBeTruthy();
+    expect(secureFetch).toHaveBeenCalledTimes(1);
+    secureFetch.mockReset();
+  });
 });
 
 // Error handling tests
@@ -737,7 +812,7 @@ describe('Error handling', () => {
     secureFetch.mockRejectedValue(new Error('Network error'));
 
     await expect(
-      imageProcessor('https://example.com/image.jpg', 200, 80)
+      imageProcessor('https://example.com/missing.jpg', 200, 80)
     ).rejects.toThrow('Image not found or processing failed');
 
     secureFetch.mockReset();
@@ -751,7 +826,7 @@ describe('Error handling', () => {
     });
 
     await expect(
-      imageProcessor('https://example.com/image.jpg', 200, 80)
+      imageProcessor('https://example.com/not-found.jpg', 200, 80)
     ).rejects.toThrow('Image not found or processing failed');
 
     secureFetch.mockReset();
@@ -783,5 +858,26 @@ describe('Error handling', () => {
 
     // Clean up
     await fs.unlink(corruptFilePath);
+  });
+
+  test('Should reject an empty external image body and not cache it', async () => {
+    const url = 'https://example.com/empty.jpg';
+    secureFetch.mockResolvedValue({
+      ok: true,
+      arrayBuffer: async () => new ArrayBuffer(0)
+    });
+
+    await expect(imageProcessor(url, 200, 80)).rejects.toThrow(
+      'Image not found or processing failed'
+    );
+
+    const sourcePath = path.join(
+      ROOTPATH,
+      'images',
+      'sources',
+      Buffer.from(url).toString('base64url')
+    );
+    expect(await fileExists(sourcePath)).toBe(false);
+    secureFetch.mockReset();
   });
 });

@@ -10,6 +10,7 @@ import { _ } from '@evershop/evershop/lib/locale/translate/_';
 import { ImagePlus } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import Slider from 'react-slick';
+import { previewImageUrl } from '../../../lib/util/previewImage.js';
 import 'slick-carousel/slick/slick.css';
 import {
   resolveArrowsStyle,
@@ -652,7 +653,7 @@ export default function Slideshow({
                     srcSet={
                       slide.mobileWidth
                         ? buildImageSrcSet(slide.mobileImage, slide.mobileWidth)
-                        : slide.mobileImage
+                        : previewImageUrl(slide.mobileImage, 800)
                     }
                     sizes="100vw"
                     width={slide.mobileWidth || undefined}

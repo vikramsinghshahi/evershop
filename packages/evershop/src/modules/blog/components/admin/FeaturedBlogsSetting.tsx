@@ -10,6 +10,7 @@ import { useScopedFormContext } from '@components/common/page-builder/WidgetSett
 import { _ } from '@evershop/evershop/lib/locale/translate/_';
 import React, { useEffect, useState } from 'react';
 import { useQuery } from 'urql';
+import { previewImageUrl } from '../../../../lib/util/previewImage.js';
 
 const SEARCH_QUERY = `
   query FeaturedBlogsSearch($filters: [FilterInput]) {
@@ -177,7 +178,7 @@ export default function FeaturedBlogsSetting({
               >
                 {meta[uuid]?.thumbnail && (
                   <img
-                    src={meta[uuid].thumbnail as string}
+                    src={previewImageUrl(meta[uuid].thumbnail as string, 80)}
                     alt=""
                     className="w-8 h-8 object-cover rounded"
                   />

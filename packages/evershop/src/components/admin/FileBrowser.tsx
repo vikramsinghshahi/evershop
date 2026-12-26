@@ -12,6 +12,7 @@ import React from 'react';
 import { createPortal } from 'react-dom';
 import './FileBrowser.scss';
 import { useQuery } from 'urql';
+import { previewImageUrl } from '../../lib/util/previewImage.js';
 
 /**
  * How many just-uploaded files to keep in the panel. It is its own surface
@@ -235,7 +236,11 @@ const File: React.FC<{
           onClick={() => openInfo(file)}
         >
           {showPreview ? (
-            <img src={file.url} alt="" onError={() => setPreviewFailed(true)} />
+            <img
+              src={previewImageUrl(file.url, 240)}
+              alt=""
+              onError={() => setPreviewFailed(true)}
+            />
           ) : (
             <div
               className="image-item__badge"
@@ -1109,7 +1114,7 @@ const FileBrowser: React.FC<{
                     onClick={() => onInsert?.(f.url)}
                   >
                     {(f.mimeType ?? '').startsWith('image/') ? (
-                      <img src={f.url} alt="" />
+                      <img src={previewImageUrl(f.url, 160)} alt="" />
                     ) : (
                       <span>{extensionOf(f.name)}</span>
                     )}

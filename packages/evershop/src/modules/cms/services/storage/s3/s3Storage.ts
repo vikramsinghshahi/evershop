@@ -87,7 +87,8 @@ export const s3FileUploader: FileUploaderProvider = {
             Bucket: config.bucket,
             Key: key,
             Body: file.buffer,
-            ContentType: file.mimetype
+            ContentType: file.mimetype,
+            CacheControl: 'public, max-age=31536000, immutable'
           })
         );
         return {

@@ -7,6 +7,7 @@ import {
 import { Input } from '@components/common/ui/Input.js';
 import { Check } from 'lucide-react';
 import React from 'react';
+import { previewImageUrl } from '../../../lib/util/previewImage.js';
 import { DesignerSelect } from '../../designer/components/DesignerSelect.js';
 import { DESIGN_CATEGORIES, DESIGN_COLORS } from '../../designer/services/designerRules.js';
 import type { PrintDesignSelection } from '../services/printDesignView.js';
@@ -114,7 +115,7 @@ function DesignCard({
         </span>
       ) : (
         <img
-          src={image}
+          src={previewImageUrl(image, 320)}
           alt=""
           loading="lazy"
           decoding="async"
@@ -486,7 +487,7 @@ export function DesignLibrary({
               </span>
             ) : (
               <img
-                src={draft.image}
+                src={previewImageUrl(draft.image, 160)}
                 alt=""
                 className="size-12 shrink-0 border border-border bg-muted object-cover"
                 onError={() => setFooterBroken(true)}

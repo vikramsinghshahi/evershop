@@ -21,6 +21,7 @@ import {
   ImagePlus
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
+import { previewImageUrl } from '../../../lib/util/previewImage.js';
 
 // ---------------------------------------------------------------------------
 // Drawer-style helpers — same vocabulary as the Slideshow / Menu drawers
@@ -288,7 +289,7 @@ export default function BannerSetting({ bannerWidget }: BannerSettingProps) {
             <div className="relative h-14 w-24 shrink-0 overflow-hidden rounded border border-divider bg-muted/40 flex items-center justify-center">
               {image ? (
                 <img
-                  src={image}
+                  src={previewImageUrl(image, 160)}
                   alt=""
                   className="h-full w-full object-cover"
                 />

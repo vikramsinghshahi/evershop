@@ -21,6 +21,7 @@ import React from 'react';
 import uniqid from 'uniqid';
 import { useQuery } from 'urql';
 import { get } from '../../lib/util/get.js';
+import { previewImageUrl } from '../../lib/util/previewImage.js';
 import { ImageUploaderSkeleton } from './ImageUploaderSkeleton.js';
 import './ImageUploader.scss';
 
@@ -148,7 +149,7 @@ const Image: React.FC<{
   return (
     <div className={classes} id={image.uuid}>
       <div className="img">
-        <img src={image.url} alt="" />
+        <img src={previewImageUrl(image.url, 320)} alt="" />
       </div>
       {allowDelete && (
         <span

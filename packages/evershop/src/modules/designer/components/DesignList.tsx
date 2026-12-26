@@ -1,6 +1,7 @@
 import { Button } from '@components/common/ui/Button.js';
 import { toast } from '@components/common/ui/Sonner.js';
 import React from 'react';
+import { previewImageUrl } from '../../../lib/util/previewImage.js';
 import { designerApi } from './designerApi.js';
 import {
   type DesignDraft,
@@ -132,7 +133,7 @@ function DesignCard({
     <li className="rounded-md border border-border p-3">
       <div className="flex gap-3">
         <img
-          src={design.image}
+          src={previewImageUrl(design.image, 160)}
           alt={design.name}
           className="h-24 w-24 shrink-0 rounded object-cover"
           loading="lazy"

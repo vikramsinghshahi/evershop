@@ -1,5 +1,6 @@
 import { _ } from '@evershop/evershop/lib/locale/translate/_';
 import React from 'react';
+import { previewImageUrl } from '../../../lib/util/previewImage.js';
 
 export interface BlogPostCardData {
   uuid: string;
@@ -49,7 +50,7 @@ export function PostListItem({ post }: { post: BlogPostCardData }) {
           className="mb-4 block aspect-[16/10] overflow-hidden rounded-lg border border-border"
         >
           <img
-            src={post.thumbnail}
+            src={previewImageUrl(post.thumbnail, 800)}
             alt={post.name}
             className="h-full w-full object-cover"
           />

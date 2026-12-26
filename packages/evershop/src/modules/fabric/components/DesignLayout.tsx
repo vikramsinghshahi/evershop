@@ -1,5 +1,6 @@
-import type { FabricLayoutId, FabricRotation } from '../services/designCatalog.js';
 import React from 'react';
+import { previewImageUrl } from '../../../lib/util/previewImage.js';
+import type { FabricLayoutId, FabricRotation } from '../services/designCatalog.js';
 
 interface Tile {
   x: number;
@@ -105,7 +106,7 @@ export function DesignLayout({
     return (
       <div ref={host} className="absolute inset-0" aria-hidden="true">
         <img
-          src={image}
+          src={previewImageUrl(image, 1200)}
           alt=""
           className="absolute left-1/2 top-1/2 max-h-none max-w-none object-contain"
           style={{
@@ -118,6 +119,7 @@ export function DesignLayout({
     );
   }
 
+  const preview = previewImageUrl(image, 1200);
   const tile = Math.max(12, (width * scale) / 100);
   const spec = width > 0 ? patternSpec(layout, tile) : null;
 
@@ -135,7 +137,7 @@ export function DesignLayout({
               {spec.tiles.map((tileMark) => (
                 <TileImage
                   key={`${tileMark.x}-${tileMark.y}-${tileMark.flipX}-${tileMark.flipY}`}
-                  href={image}
+                  href={preview}
                   size={tile}
                   rotation={rotation}
                   {...tileMark}

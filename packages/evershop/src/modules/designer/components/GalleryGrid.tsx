@@ -1,6 +1,7 @@
 import { Button } from '@components/common/ui/Button.js';
 import { X } from 'lucide-react';
 import React from 'react';
+import { previewImageUrl } from '../../../lib/util/previewImage.js';
 import { REPEAT_LABELS } from './DesignFields.js';
 
 export interface GalleryDesign {
@@ -64,7 +65,7 @@ function FabricChooser({
       <div className="relative flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-border bg-background shadow-xl">
         <div className="flex shrink-0 items-start gap-4 border-b border-border px-4 py-4 sm:px-6">
           <img
-            src={design.image}
+            src={previewImageUrl(design.image, 160)}
             alt=""
             className="h-14 w-14 shrink-0 rounded-md object-cover sm:h-16 sm:w-16"
           />
@@ -105,7 +106,7 @@ function FabricChooser({
                     <div className="aspect-square overflow-hidden bg-muted/30">
                       {fabric.image ? (
                         <img
-                          src={fabric.image}
+                          src={previewImageUrl(fabric.image, 320)}
                           alt=""
                           className="size-full object-cover transition duration-300 group-hover/fabric:scale-105"
                           loading="lazy"
@@ -153,7 +154,7 @@ export function GalleryGrid({
               aria-label={`Print ${design.name}`}
             >
               <img
-                src={design.image}
+                src={previewImageUrl(design.image, 640)}
                 alt={design.name}
                 className="aspect-square w-full object-cover transition duration-500 ease-in-out group-hover:scale-105"
                 loading="lazy"

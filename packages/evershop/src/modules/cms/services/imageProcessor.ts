@@ -6,6 +6,28 @@ import { debug } from '../../../lib/log/logger.js';
 import { getActiveTheme } from '../../../lib/util/getActiveTheme.js';
 import { secureFetch } from '../../../lib/util/secureFetch.js';
 
+/** One in-flight download per original, so two widths do not fetch Neon twice. */
+const inflightSources = new Map<string, Promise<Buffer>>();
+
+async function readCachedSource(sourcePath: string): Promise<Buffer | null> {
+  try {
+    const buffer = await fs.readFile(sourcePath);
+    if (!buffer.length) {
+      await fs.unlink(sourcePath).catch(() => undefined);
+      return null;
+    }
+    await sharp(buffer).metadata();
+    return buffer;
+  } catch {
+    try {
+      await fs.unlink(sourcePath);
+    } catch {
+      // Missing or already gone.
+    }
+    return null;
+  }
+}
+
 const hasTransparency = async (imageBuffer: Buffer): Promise<boolean> => {
   try {
     const metadata = await sharp(imageBuffer).metadata();
@@ -27,6 +49,54 @@ const isSvg = async (imageBuffer: Buffer): Promise<boolean> => {
     return false;
   }
 };
+
+async function loadExternalSource(
+  src: string,
+  cacheDir: string
+): Promise<Buffer> {
+  const sourceDir = path.join(cacheDir, 'sources');
+  const sourcePath = path.join(
+    sourceDir,
+    Buffer.from(src).toString('base64url')
+  );
+  const cached = await readCachedSource(sourcePath);
+  if (cached) {
+    return cached;
+  }
+
+  const pending = inflightSources.get(src);
+  if (pending) {
+    return pending;
+  }
+
+  const job = (async () => {
+    const response = await secureFetch(src);
+    if (!response.ok) {
+      throw new Error(
+        `Failed to fetch image: ${response.status} ${response.statusText}`
+      );
+    }
+    const buffer = Buffer.from(await response.arrayBuffer());
+    if (!buffer.length) {
+      throw new Error('Failed to fetch image: empty response');
+    }
+    await sharp(buffer).metadata();
+    try {
+      await fs.mkdir(sourceDir, { recursive: true });
+      await fs.writeFile(sourcePath, buffer);
+    } catch (cacheError) {
+      debug(cacheError);
+    }
+    return buffer;
+  })();
+
+  inflightSources.set(src, job);
+  try {
+    return await job;
+  } finally {
+    inflightSources.delete(src);
+  }
+}
 
 // We'll handle SVG detection and transparency checks directly in the imageProcessor function
 // Generate cache key using encoded src (works for both internal and external)
@@ -218,15 +288,10 @@ export const imageProcessor = async (
       // Fetch image from external URL. `secureFetch` blocks SSRF to internal /
       // non-public addresses (loopback, link-local metadata, private ranges,
       // DNS rebinding, and redirects to any of those).
+      // The original is cached on its own so a second width does not download
+      // the same Neon/S3 file again.
       try {
-        const response = await secureFetch(src);
-        if (!response.ok) {
-          throw new Error(
-            `Failed to fetch image: ${response.status} ${response.statusText}`
-          );
-        }
-        const arrayBuffer = await response.arrayBuffer();
-        sourceImageBuffer = Buffer.from(arrayBuffer);
+        sourceImageBuffer = await loadExternalSource(src, CACHE_DIR);
       } catch (fetchError) {
         throw new Error(
           `Failed to fetch external image: ${fetchError.message}`

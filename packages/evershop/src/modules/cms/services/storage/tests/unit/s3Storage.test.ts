@@ -110,7 +110,8 @@ describe('s3Storage', () => {
     expect(put.input).toMatchObject({
       Bucket: 'my-bucket',
       Key: 'catalog/my folder/cat.png',
-      ContentType: 'image/png'
+      ContentType: 'image/png',
+      CacheControl: 'public, max-age=31536000, immutable'
     });
     expect(results[0].url).toBe(
       'https://my-bucket.s3.eu-west-1.amazonaws.com/catalog/my%20folder/cat.png'

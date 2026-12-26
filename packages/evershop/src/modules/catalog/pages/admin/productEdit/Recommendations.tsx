@@ -22,6 +22,7 @@ import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import React from 'react';
 import { useFormContext } from 'react-hook-form';
 import { useQuery } from 'urql';
+import { previewImageUrl } from '../../../../../lib/util/previewImage.js';
 import { RelatedRulesEditor } from '../../../components/RelatedRulesEditor.js';
 import type { RulesEditorConfig } from '../../../components/RelatedRulesEditor.js';
 
@@ -163,7 +164,7 @@ function ProductThumb({ url, name }: { url?: string | null; name: string }) {
     <div className="text-border border border-divider rounded flex justify-center items-center w-10 h-10 shrink-0 overflow-hidden bg-card">
       {url ? (
         <img
-          src={url}
+          src={previewImageUrl(url, 80)}
           alt={name}
           className="max-w-full max-h-full object-contain"
         />

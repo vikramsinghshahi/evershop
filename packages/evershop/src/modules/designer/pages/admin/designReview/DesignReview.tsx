@@ -3,6 +3,7 @@ import { Button } from '@components/common/ui/Button.js';
 import { Card, CardContent } from '@components/common/ui/Card.js';
 import { toast } from '@components/common/ui/Sonner.js';
 import React from 'react';
+import { previewImageUrl } from '../../../../../lib/util/previewImage.js';
 import { StatusTabs } from '../../../components/admin/StatusTabs.js';
 import { designerApi } from '../../../components/designerApi.js';
 import { REPEAT_LABELS } from '../../../components/DesignFields.js';
@@ -93,7 +94,7 @@ function ReviewCard({
     <li className="flex flex-col gap-4 border-b border-border py-4 last:border-0 md:flex-row">
       <a href={item.image} target="_blank" rel="noreferrer" className="shrink-0">
         <img
-          src={item.image}
+          src={previewImageUrl(item.image, 320)}
           alt={item.name}
           className="h-40 w-40 rounded object-cover"
           loading="lazy"

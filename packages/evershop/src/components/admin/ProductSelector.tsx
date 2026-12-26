@@ -6,6 +6,7 @@ import { _ } from '@evershop/evershop/lib/locale/translate/_';
 import { Check } from 'lucide-react';
 import React from 'react';
 import { useQuery } from 'urql';
+import { previewImageUrl } from '../../lib/util/previewImage.js';
 import { AtLeastOne } from '../../types/atLeastOne.js';
 import { ProductListSkeleton } from './ProductListSkeleton.js';
 
@@ -187,7 +188,10 @@ const ProductSelector: React.FC<{
               <div className="col-span-1">
                 <div className="text-border border border-divider p-2 rounded flex justify-center w-10 h-10">
                   {product.image?.url && (
-                    <img src={product.image?.url} alt={product.name} />
+                    <img
+                      src={previewImageUrl(product.image?.url, 80)}
+                      alt={product.name}
+                    />
                   )}
                   {!product.image?.url && (
                     <svg

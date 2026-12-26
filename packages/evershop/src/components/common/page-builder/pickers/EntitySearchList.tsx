@@ -5,6 +5,7 @@ import { drawerInputClass } from '@components/common/page-builder/drawer/index.j
 import { _ } from '@evershop/evershop/lib/locale/translate/_';
 import { Check, Search } from 'lucide-react';
 import React from 'react';
+import { previewImageUrl } from '../../../../lib/util/previewImage.js';
 
 /**
  * Pure-presentational search-list primitive shared by the entity pickers
@@ -97,7 +98,7 @@ export function EntitySearchList({
                   {it.thumbnailUrl &&
                     (rawThumbnails ? (
                       <img
-                        src={it.thumbnailUrl}
+                        src={previewImageUrl(it.thumbnailUrl, 80)}
                         alt=""
                         className="h-7 w-7 shrink-0 rounded object-cover"
                       />

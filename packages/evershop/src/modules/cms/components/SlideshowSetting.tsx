@@ -20,6 +20,7 @@ import {
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useFieldArray } from 'react-hook-form';
 import { v4 as uuidv4 } from 'uuid';
+import { previewImageUrl } from '../../../lib/util/previewImage.js';
 import {
   resolveArrowsStyle,
   resolveDotsStyle,
@@ -665,7 +666,7 @@ export default function SlideshowSetting({
                 <div className="relative h-14 w-24 overflow-hidden rounded border border-divider bg-muted/40 flex items-center justify-center">
                   {slide.image ? (
                     <img
-                      src={slide.image}
+                      src={previewImageUrl(slide.image, 160)}
                       alt=""
                       className="h-full w-full object-cover"
                     />
@@ -693,7 +694,7 @@ export default function SlideshowSetting({
                 <div className="relative h-14 w-24 overflow-hidden rounded border border-divider bg-muted/40 flex items-center justify-center">
                   {slide.mobileImage ? (
                     <img
-                      src={slide.mobileImage}
+                      src={previewImageUrl(slide.mobileImage, 160)}
                       alt=""
                       className="h-full w-full object-cover"
                     />
@@ -1119,7 +1120,7 @@ export default function SlideshowSetting({
                       <div className="relative h-10 w-16 shrink-0 overflow-hidden rounded border border-divider bg-muted/40">
                         {slide.image ? (
                           <img
-                            src={slide.image}
+                            src={previewImageUrl(slide.image, 160)}
                             alt=""
                             className={`h-full w-full object-cover ${
                               isHidden ? 'opacity-40' : ''

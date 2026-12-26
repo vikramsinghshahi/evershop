@@ -6,6 +6,7 @@ import { _ } from '@evershop/evershop/lib/locale/translate/_';
 import axios from 'axios';
 import { Check, Clock, Edit2, ExternalLink, X } from 'lucide-react';
 import React from 'react';
+import { previewImageUrl } from '../../../../../../lib/util/previewImage.js';
 import { hasTrackingCapability } from './carrierCaps.js';
 import { PhaseBadge } from './phaseBadge.js';
 
@@ -204,7 +205,7 @@ export function ShipmentRow({
           <div key={item.uuid} className="flex items-center gap-2.5">
             {item.thumbnail ? (
               <img
-                src={item.thumbnail}
+                src={previewImageUrl(item.thumbnail, 80)}
                 alt={item.productName ?? ''}
                 className="size-8 rounded-md object-cover border border-divider shrink-0"
               />

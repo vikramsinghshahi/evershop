@@ -22,6 +22,7 @@ import { toast } from '@components/common/ui/Sonner.js';
 import { _ } from '@evershop/evershop/lib/locale/translate/_';
 import React from 'react';
 import { useQuery } from 'urql';
+import { previewImageUrl } from '../../../../../lib/util/previewImage.js';
 
 const ProductsQuery = `
   query Query ($code: String!, $filters: [FilterInput!]) {
@@ -225,7 +226,7 @@ export default function Products({
                           {p.image?.url && (
                             <img
                               className="self-center"
-                              src={p.image?.url}
+                              src={previewImageUrl(p.image?.url, 80)}
                               alt=""
                             />
                           )}

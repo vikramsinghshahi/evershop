@@ -1,4 +1,5 @@
 import { useAppState } from '@components/common/context/app.js';
+import { previewImageUrl } from '../../../lib/util/previewImage.js';
 import { layoutLabel, type FabricLayoutId } from '../services/designCatalog.js';
 import { formatPrintFee } from '../services/printFee.js';
 import {
@@ -59,7 +60,7 @@ export function PrintScaleLabel({
         <div className="mt-1 flex items-center gap-2 text-neutral-700">
           {showDesignImage && (
             <img
-              src={stored.design.image}
+              src={previewImageUrl(stored.design.image, 80)}
               alt=""
               className="h-8 w-8 border border-neutral-200 bg-white object-contain"
             />

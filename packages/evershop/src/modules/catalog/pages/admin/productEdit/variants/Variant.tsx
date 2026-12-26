@@ -3,6 +3,7 @@ import { Button } from '@components/common/ui/Button.js';
 import { TableCell, TableRow } from '@components/common/ui/Table.js';
 import { _ } from '@evershop/evershop/lib/locale/translate/_';
 import React from 'react';
+import { previewImageUrl } from '../../../../../../lib/util/previewImage.js';
 import { VariantGroup } from '../VariantGroup.js';
 import { EditVariant } from './EditVariant.js';
 import { VariantItem } from './Variants.js';
@@ -18,7 +19,7 @@ export const Variant: React.FC<{
         {variant.product?.image?.url ? (
           <img
             className="size-9 rounded-md border border-border object-cover"
-            src={variant?.product?.image?.url}
+            src={previewImageUrl(variant?.product?.image?.url, 80)}
             alt=""
           />
         ) : (

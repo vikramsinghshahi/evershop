@@ -1,4 +1,5 @@
 import React from 'react';
+import { previewImageUrl } from '../../../lib/util/previewImage.js';
 import { printSizeCm } from '../services/printScale.js';
 import { DesignLayout } from './DesignLayout.js';
 
@@ -187,7 +188,12 @@ export function ApplyFabricDesignFrame({
           {!broken && (
             <DesignLayout image={image} layout="tile" rotation={0} scale={scale} />
           )}
-          <img src={image} alt="" className="hidden" onError={() => setBroken(true)} />
+          <img
+            src={previewImageUrl(image, 800)}
+            alt=""
+            className="hidden"
+            onError={() => setBroken(true)}
+          />
           {broken && (
             <span className="absolute inset-0 flex items-center justify-center px-3 text-center text-xs text-neutral-500">
               Image unavailable

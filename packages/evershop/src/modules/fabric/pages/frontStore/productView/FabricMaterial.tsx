@@ -1,5 +1,6 @@
 import { useProduct } from '@components/frontStore/catalog/ProductContext.js';
 import React from 'react';
+import { previewImageUrl } from '../../../../../lib/util/previewImage.js';
 import { FABRIC_SWATCHES, isFabricSku } from '../../../services/printScale.js';
 import {
   getPrintScale,
@@ -151,6 +152,11 @@ export default function FabricMaterial() {
     getOrderSize,
     () => 'linear' as const
   );
+  const [clothBroken, setClothBroken] = React.useState(false);
+
+  React.useEffect(() => {
+    setClothBroken(false);
+  }, [image?.url]);
 
   React.useLayoutEffect(() => {
     setPrintScaleView(100);
@@ -184,15 +190,16 @@ export default function FabricMaterial() {
           style={{ backgroundColor: swatch }}
           aria-label={`${piece.label}, ${piece.widthCm} centimeters down and ${piece.heightCm} centimeters across`}
         >
-          {image?.url && !uploaded && (
+          {image?.url && !uploaded && !clothBroken && (
             <img
-              src={image.url}
+              src={previewImageUrl(image.url, 1200)}
               alt={image.alt || name}
               className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
                 printing && designView.selection
                   ? 'opacity-[0.14]'
                   : 'opacity-100'
               }`}
+              onError={() => setClothBroken(true)}
             />
           )}
           {printing && designView.selection && (
