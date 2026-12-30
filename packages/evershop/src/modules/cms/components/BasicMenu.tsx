@@ -11,6 +11,8 @@ import { cn } from '@evershop/evershop/lib/util/cn';
 import { shiftIntoView } from '@evershop/evershop/lib/util/shiftIntoView';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import React from 'react';
+import { BasicMenuMore } from './BasicMenuMore.js';
+import { useMenuOverflow } from './basicMenuOverflow.js';
 
 /**
  * Coerce a list setting into an array. Menu settings normally arrive as a
@@ -214,6 +216,15 @@ export default function BasicMenu({
     ];
   });
 
+  const desktopRef = React.useRef<HTMLElement>(null);
+  const overflow = useMenuOverflow(
+    desktopRef,
+    JSON.stringify([
+      currentPath,
+      menuItems.map((item) => [item.id, item.name, item.children.length > 0])
+    ])
+  );
+
   const closeMobile = React.useCallback(() => {
     setMobileOpen(false);
   }, []);
@@ -263,15 +274,19 @@ export default function BasicMenu({
       {/* Wide screens: one horizontal row. A parent with children opens a
           hover/focus dropdown. The trigger itself is a real link. */}
       <nav
+        ref={desktopRef}
+        data-measured={overflow.measured ? '' : undefined}
         aria-label={_('Main menu')}
         className="evershop-basic-menu__desktop hidden min-w-0 flex-1 xl:block"
       >
         <NavigationMenu className="evershop-basic-menu__menu w-full min-w-0 max-w-full justify-start">
           <NavigationMenuList className="evershop-basic-menu__items w-max flex-none flex-row flex-nowrap items-center justify-start gap-1">
-            {menuItems.map((item) => (
+            {menuItems.map((item, index) => (
               <NavigationMenuItem
                 key={item.id}
                 className="evershop-basic-menu__item shrink-0"
+                data-menu-item=""
+                data-overflow={index >= overflow.visible ? '' : undefined}
               >
                 {item.children.length > 0 ? (
                   <>
@@ -343,6 +358,13 @@ export default function BasicMenu({
                 )}
               </NavigationMenuItem>
             ))}
+            {menuItems.length > 1 && (
+              <BasicMenuMore
+                items={menuItems.slice(overflow.visible)}
+                isActive={isActive}
+                relFor={relFor}
+              />
+            )}
           </NavigationMenuList>
         </NavigationMenu>
       </nav>

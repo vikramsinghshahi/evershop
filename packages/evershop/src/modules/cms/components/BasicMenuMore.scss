@@ -1,0 +1,149 @@
+/* Desktop header menu: items that do not fit move into the More dropdown. */
+
+/* Before the row is measured, keep extra items off the header icons. */
+.header__middle__left .evershop-basic-menu__desktop:not([data-measured]) {
+  overflow-x: clip;
+}
+
+.evershop-basic-menu__items > [data-overflow],
+.evershop-basic-menu__more-sizer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.evershop-basic-menu__more-trigger {
+  cursor: pointer;
+
+  svg {
+    transition: transform 200ms ease;
+  }
+
+  &[data-popup-open] svg {
+    transform: rotate(180deg);
+  }
+}
+
+.header .evershop-basic-menu__more-trigger[data-popup-open] {
+  color: #e7d3ae;
+}
+
+.header .evershop-basic-menu__more-trigger[data-active='true'] {
+  color: #f4efe6;
+  border-radius: 0;
+  box-shadow: inset 0 -1px 0 #c4a574;
+}
+
+.bg-popover:has(> div > .evershop-basic-menu__more-content) {
+  border-radius: 14px;
+  background: #fffdfa;
+  box-shadow: 0 0 0 1px rgba(24, 60, 50, 0.08), 0 2px 6px rgba(24, 60, 50, 0.06),
+    0 16px 36px -12px rgba(24, 60, 50, 0.32);
+  transition-duration: 180ms;
+
+  > div {
+    border-radius: inherit;
+  }
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    scale: 0.97;
+    translate: 0 -4px;
+  }
+}
+
+.evershop-basic-menu__more-content[data-slot='navigation-menu-content'] {
+  width: max-content;
+  padding: 0;
+}
+
+.evershop-basic-menu__more-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 160px;
+  max-width: 260px;
+  max-height: min(70vh, 480px);
+  margin: 0;
+  padding: 5px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.evershop-basic-menu__more-nested {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 2px 0 4px 14px;
+  padding-left: 6px;
+  border-left: 1px solid var(--divider, #e6dfd6);
+}
+
+.evershop-basic-menu__more-list .evershop-basic-menu__more-link {
+  --more-ink: var(--header, #183c32);
+
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--popover-foreground, #111e2d);
+  background: transparent;
+  overflow-wrap: anywhere;
+  transition: background-color 150ms ease, color 150ms ease;
+
+  &::after {
+    content: '';
+    flex: none;
+    width: 6px;
+    height: 6px;
+    margin-right: 2px;
+    border-top: 1.5px solid currentColor;
+    border-right: 1.5px solid currentColor;
+    opacity: 0;
+    transform: translateX(-4px) rotate(45deg);
+    transition: opacity 150ms ease, transform 180ms ease;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--more-ink);
+    background: color-mix(in srgb, var(--more-ink) 8%, transparent);
+  }
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 1.5px
+      color-mix(in srgb, var(--more-ink) 55%, transparent);
+  }
+
+  &[data-active='true'] {
+    color: var(--header-foreground, #fff);
+    background: var(--more-ink);
+  }
+
+  &:hover::after,
+  &:focus-visible::after,
+  &[data-active='true']::after {
+    opacity: 0.8;
+    transform: rotate(45deg);
+  }
+}
+
+.evershop-basic-menu__more-list .evershop-basic-menu__more-link--nested {
+  padding-block: 5px;
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-popover:has(> div > .evershop-basic-menu__more-content),
+  .evershop-basic-menu__more-trigger svg,
+  .evershop-basic-menu__more-list .evershop-basic-menu__more-link,
+  .evershop-basic-menu__more-list .evershop-basic-menu__more-link::after {
+    transition: none;
+  }
+}
