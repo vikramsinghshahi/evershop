@@ -10,6 +10,8 @@ extend type Setting {
   exchangeRateAud: String
   exchangeRateGbp: String
   defaultExportMargin: String
+  """Printing fee per unit, in rupees. Used when a fabric fee is left blank."""
+  defaultPrintFee: String
   """Percent paid to designers when a design prints. Used when a designer has no own rate."""
   designerCommissionRate: String
   """Days after delivery before a designer commission becomes available for payout."""

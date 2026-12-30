@@ -12,6 +12,7 @@ import {
   DEFAULT_EXCHANGE_RATES,
   DEFAULT_EXPORT_MARGIN
 } from '../../../../fabric/services/shopCurrency.js';
+import { DEFAULT_PRINT_FEE } from '../../../../fabric/services/printFee.js';
 import {
   DEFAULT_COMMISSION_RATE,
   DEFAULT_HOLD_DAYS,
@@ -56,6 +57,7 @@ export default {
     exchangeRateGbp: () =>
       getSetting('exchangeRateGbp', String(DEFAULT_EXCHANGE_RATES.GBP)),
     defaultExportMargin: () => getSetting('defaultExportMargin', String(DEFAULT_EXPORT_MARGIN)),
+    defaultPrintFee: () => getSetting('defaultPrintFee', String(DEFAULT_PRINT_FEE)),
     designerCommissionRate: () =>
       getSetting('designerCommissionRate', String(DEFAULT_COMMISSION_RATE)),
     designerHoldDays: () => getSetting('designerHoldDays', String(DEFAULT_HOLD_DAYS)),

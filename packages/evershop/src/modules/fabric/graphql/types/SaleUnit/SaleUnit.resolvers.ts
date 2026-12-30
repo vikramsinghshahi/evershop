@@ -1,6 +1,6 @@
 import { buildUrl } from '../../../../../lib/router/buildUrl.js';
 import { readPrintFee } from '../../../services/printFee.js';
-import { quoteCatalogAmount } from '../../../services/shopCurrencyRates.js';
+import { printFeeForProduct, quoteCatalogAmount } from '../../../services/shopCurrencyRates.js';
 import { isSaleUnit, parseMoq } from '../../../services/saleUnit.js';
 
 function readUnit(row: { saleUnit?: unknown; sale_unit?: unknown }): string | null {
@@ -16,8 +16,8 @@ export default {
   Product: {
     saleUnit: (product) => readUnit(product ?? {}),
     moq: (product) => readMoq(product ?? {}),
-    printFee: (product) =>
-      quoteCatalogAmount(readPrintFee(product?.printFee ?? product?.print_fee), product),
+    printFee: (product) => quoteCatalogAmount(printFeeForProduct(product ?? {}), product),
+    printFeeStored: (product) => readPrintFee(product?.printFee ?? product?.print_fee),
     priceTestSwatch: (product) =>
       quoteCatalogAmount(
         readPrintFee(product?.priceTestSwatch ?? product?.price_test_swatch),

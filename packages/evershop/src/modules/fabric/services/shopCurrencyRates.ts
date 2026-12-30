@@ -1,5 +1,10 @@
 import { getSettingSync } from '../../setting/services/setting.js';
-import { printFeeFromOptions } from './printFee.js';
+import {
+  DEFAULT_PRINT_FEE,
+  printFeeFromOptions,
+  readStorePrintFee,
+  resolvePrintFee
+} from './printFee.js';
 import { isFabricSku } from './printScale.js';
 import { getShopCurrency } from './shopCurrencyContext.js';
 import {
@@ -33,6 +38,23 @@ export function exchangeRateFor(currency: ShopCurrency): number {
 
 export function storeExportMargin(): number {
   return readDefaultMargin(getSettingSync('defaultExportMargin', DEFAULT_EXPORT_MARGIN));
+}
+
+export function storePrintFee(): number {
+  return readStorePrintFee(getSettingSync('defaultPrintFee', DEFAULT_PRINT_FEE));
+}
+
+/** Charged printing fee for a product. A blank fabric uses the store default. */
+export function printFeeForProduct(product: {
+  sku?: unknown;
+  print_fee?: unknown;
+  printFee?: unknown;
+} | null | undefined): number {
+  return resolvePrintFee(
+    product?.printFee ?? product?.print_fee,
+    isFabricSku(product?.sku),
+    storePrintFee()
+  );
 }
 
 export function marginForProduct(product: {

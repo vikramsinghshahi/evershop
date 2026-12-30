@@ -9,6 +9,7 @@ import {
 import { setContextValue } from '../../../graphql/services/contextHelper.js';
 import { PrintScaleError } from '../../../fabric/services/printScale.js';
 import { resolveFabricCartOptions } from '../../../fabric/services/printDesignFile.js';
+import { printFeeForProduct } from '../../../fabric/services/shopCurrencyRates.js';
 import { getCartByUUID } from '../../services/getCartByUUID.js';
 import { saveCart } from '../../services/saveCart.js';
 
@@ -54,7 +55,7 @@ export default async (request, response, next) => {
         scale: request.body?.scale,
         design: request.body?.design,
         mode: request.body?.mode,
-        printFee: product.print_fee,
+        printFee: printFeeForProduct(product),
         orderSize: request.body?.orderSize,
         priceLinear: product.price,
         priceTestSwatch: product.price_test_swatch,

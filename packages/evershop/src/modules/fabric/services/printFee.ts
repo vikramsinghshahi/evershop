@@ -1,5 +1,27 @@
-/** Starting printing fee per unit for a fabric. An admin can change it on the product. */
+/** Starting printing fee per unit for a fabric. Used when the store setting is blank. */
 export const DEFAULT_PRINT_FEE = 5;
+
+/** A blank store default is the starting fee. Zero is kept. */
+export function readStorePrintFee(value: unknown): number {
+  const parsed = readPrintFee(value);
+  return parsed == null ? DEFAULT_PRINT_FEE : parsed;
+}
+
+/**
+ * Fee charged on a printed unit. An explicit product amount, including zero, wins.
+ * A blank fabric uses the store default. A blank accessory adds nothing.
+ */
+export function resolvePrintFee(
+  stored: unknown,
+  fabric: boolean,
+  storeDefault: number
+): number {
+  const explicit = readPrintFee(stored);
+  if (explicit != null) {
+    return explicit;
+  }
+  return fabric ? storeDefault : 0;
+}
 
 /**
  * A blank fee is none. A negative or unreadable value is none.

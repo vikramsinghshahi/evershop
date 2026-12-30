@@ -412,6 +412,7 @@ interface StoreSettingProps {
     exchangeRateAud?: string;
     exchangeRateGbp?: string;
     defaultExportMargin?: string;
+    defaultPrintFee?: string;
     designerCommissionRate?: string;
     designerHoldDays?: string;
     designerMinPayout?: string;
@@ -460,6 +461,7 @@ export default function StoreSetting({
     exchangeRateAud,
     exchangeRateGbp,
     defaultExportMargin,
+    defaultPrintFee,
     designerCommissionRate,
     designerHoldDays,
     designerMinPayout,
@@ -740,6 +742,20 @@ export default function StoreSetting({
                     )}
                     wrapperClassName="col-span-2"
                   />
+                  <NumberField
+                    name="defaultPrintFee"
+                    label={_('Default printing fee')}
+                    defaultValue={
+                      defaultPrintFee ? Number(defaultPrintFee) : undefined
+                    }
+                    min={0}
+                    step={0.01}
+                    required
+                    helperText={_(
+                      'Rupees added to each printed unit when a fabric fee is left blank. A fee set on the product is used instead.'
+                    )}
+                    wrapperClassName="col-span-2"
+                  />
                 </div>
               </CardContent>
               <CardContent className="pt-3 border-t border-border">
@@ -1013,6 +1029,7 @@ export const query = `
       exchangeRateAud
       exchangeRateGbp
       defaultExportMargin
+      defaultPrintFee
       designerCommissionRate
       designerHoldDays
       designerMinPayout

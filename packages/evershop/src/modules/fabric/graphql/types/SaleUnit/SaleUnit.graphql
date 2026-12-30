@@ -3,8 +3,10 @@ extend type Product {
   saleUnit: String
   """Minimum quantity a shopper can order, in `saleUnit`."""
   moq: Int
-  """Added to each unit when a shopper prints a design on this fabric."""
+  """Added to each unit when a shopper prints a design on this fabric. Blank uses the store default."""
   printFee: Float
+  """Printing fee saved on this product. Blank means the store default."""
+  printFeeStored: Float
   """Price of one 20×20 cm test swatch. Blank follows 40% of the product price."""
   priceTestSwatch: Float
   """Price of one 75×100 cm big swatch. Blank follows 80% of the product price."""

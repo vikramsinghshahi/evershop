@@ -9,14 +9,13 @@ import {
 } from '@components/common/ui/Card.js';
 import { _ } from '@evershop/evershop/lib/locale/translate/_';
 import React from 'react';
-import { DEFAULT_PRINT_FEE } from '../../../services/printFee.js';
 import { SALE_UNITS } from '../../../services/saleUnit.js';
 
 interface SaleUnitProps {
   product?: {
     saleUnit?: string | null;
     moq?: number | null;
-    printFee?: number | null;
+    printFeeStored?: number | null;
     priceTestSwatch?: number | null;
     priceBigSwatch?: number | null;
     exportMargin?: number | null;
@@ -62,12 +61,12 @@ export default function SaleUnit({ product }: SaleUnitProps) {
           <NumberField
             name="print_fee"
             label={_('Printing fee')}
-            placeholder={String(DEFAULT_PRINT_FEE)}
-            defaultValue={product ? product.printFee ?? undefined : DEFAULT_PRINT_FEE}
+            placeholder={_('Store default')}
+            defaultValue={product?.printFeeStored ?? undefined}
             min={0}
             step={0.01}
             helperText={_(
-              'Added to each unit when a shopper prints a design on this fabric.'
+              'Added to each unit when a shopper prints a design on this fabric. Blank uses the store default.'
             )}
             wrapperClassName="col-span-2"
           />
@@ -117,7 +116,7 @@ export const query = `
     product(id: getContextValue("productId", null)) {
       saleUnit
       moq
-      printFee
+      printFeeStored
       priceTestSwatch
       priceBigSwatch
       exportMargin

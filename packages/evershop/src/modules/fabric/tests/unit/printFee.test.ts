@@ -3,7 +3,9 @@ import {
   formatLike,
   normalizePrintFee,
   printFeeFromOptions,
-  readPrintFee
+  readPrintFee,
+  readStorePrintFee,
+  resolvePrintFee
 } from '../../services/printFee.js';
 import { unitPriceWithPrintFee } from '../../services/printFeeCart.js';
 
@@ -29,6 +31,18 @@ describe('printing fee', () => {
     const untouched: Record<string, unknown> = { price: 18 };
     normalizePrintFee(untouched);
     expect(untouched).toEqual({ price: 18 });
+  });
+
+  test('uses a product fee when set, and the store default when a fabric fee is blank', () => {
+    expect(readStorePrintFee('')).toBe(5);
+    expect(readStorePrintFee(0)).toBe(0);
+    expect(readStorePrintFee('8.5')).toBe(8.5);
+    expect(resolvePrintFee(10, true, 5)).toBe(10);
+    expect(resolvePrintFee(0, true, 5)).toBe(0);
+    expect(resolvePrintFee(null, true, 5)).toBe(5);
+    expect(resolvePrintFee('', true, 8)).toBe(8);
+    expect(resolvePrintFee(null, false, 5)).toBe(0);
+    expect(resolvePrintFee(3, false, 5)).toBe(3);
   });
 
   test('adds the snapshotted fee only to a printed line', () => {
